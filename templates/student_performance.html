@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Student Performance Report{% endblock %}
+
+{% block content %}
+<style>
+    .filter-form { margin: 20px 0; padding: 15px; background-color: #f9f9f9; border-radius: 5px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="date"], input[type="text"] { padding: 8px; width: 200px; border: 1px solid #ccc; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background-color: #f2f2f2; color: #7b0000; }
+    .btn { padding: 10px 20px; margin: 5px; text-decoration: none; border-radius: 4px; display: inline-block; border: none; cursor: pointer; }
+    .btn-success { background-color: #27ae60; color: white; }
+    .btn-secondary { background-color: #95a5a6; color: white; }
+    .search-form { display: flex; gap: 10px; align-items: end; }
+    .error-message { color: #d9534f; padding: 10px; background-color: #f8d7da; border-radius: 4px; margin: 10px 0; }
+    .no-data { text-align: center; padding: 20px; color: #6c757d; }
+</style>
+
+<h2>Student Performance Report</h2>
+
+<form method="GET" action="{{ url_for('student_performance') }}" class="filter-form">
+    <div class="search-form">
+        <div class="form-group">
+            <label>Search by Student ID</label>
+            <input type="text" name="student_id" placeholder="Enter student ID" value="{{ request.args.get('student_id', '') }}">
+        </div>
+        <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date or '' }}">
+        </div>
+        <div class="form-group">
+            <label>End Date</label>
+            <input type="date" name="end_date" value="{{ end_date or '' }}">
+        </div>
+        <button type="submit" class="btn" style="background-color: #7b0000; color: white; height: 40px;">Search</button>
+    </div>
+</form>
+
+{% if error %}
+<div class="error-message">
+    Error: {{ error }}
+</div>
+{% endif %}
+
+{% if student_performance %}
+<h3>Performance for: {{ student_performance.student_name }} (ID: {{ student_performance.student_id }})</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Unit</th>
+            <th>Classes Attended</th>
+            <th>Total Classes</th>
+            <th>Attendance Rate</th>
+            <th>Average Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for performance in student_performance.performance_data %}
+        <tr>
+            <td>{{ performance.unit_name }}</td>
+            <td>{{ performance.classes_attended }}</td>
+            <td>{{ performance.total_classes }}</td>
+            <td>{{ performance.attendance_rate }}%</td>
+            <td>{{ performance.average_score }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% elif request.args.get('student_id') %}
+<div class="no-data">
+    No performance data found for student ID: {{ request.args.get('student_id') }}
+</div>
+{% else %}
+<div class="no-data">
+    Please enter a student ID to search for performance data.
+</div>
+{% endif %}
+
+<div>
+    <a href="{{ url_for('export_report', report_type='student-performance', student_id=request.args.get('student_id', ''), start_date=request.args.get('start_date', ''), end_date=request.args.get('end_date', '')) }}" class="btn btn-success">Export PDF</a>
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">Back to Reports</a>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+.admin-btn {
+  background-color: #ffd700;
+  color: black;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+  display: inline-block;
+  transition: background-color 0.3s ease;
+}
+
+.admin-btn:hover {
+  background-color: #c2a100;
+  color: white;
+}
+/* ───── Admin Navigation Styling ───── */
+
+.admin-navbar {
+  display: flex;
+  background-color: #7b0000;
+  padding: 10px;
+}
+
+.admin-navbar > .dropdown {
+  position: relative;
+  margin-right: 20px;
+}
+
+.admin-navbar a {
+  color: white;
+  padding: 10px 15px;
+  text-decoration: none;
+  display: block;
+}
+
+.admin-navbar .dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%;
+  background-color: #c2a100;
+  min-width: 180px;
+  z-index: 1;
+}
+
+.admin-navbar .dropdown-content a {
+  color: #ffffff;
+  padding: 10px 15px;
+}
+
+.admin-navbar .dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.admin-navbar .link {
+  padding: 10px 15px;
+}
+
+.admin-navbar .link:hover {
+  background-color: #c2a100;
+}
+
+/* ───── Page Content ───── */
+
+.admin-content {
+  padding: 20px;
+}
+
+.summary-box {
+  background-color: #ffd700;
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.icon {
+  background-color: #c2a100;
+  color: white;
+  font-size: 2em;
+  padding: 10px;
+  border-radius: 50%;
+  margin-right: 15px;
+  width: 50px;
+  text-align: center;
+}
+

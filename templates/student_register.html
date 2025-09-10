@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register Units{% endblock %}
+
+{% block content %}
+<h2>📝 Register for Units</h2>
+
+{% if registration_open %}
+  {% if course_units %}
+    <form method="POST">
+      {% for unit in course_units %}
+        <label>
+          <input type="checkbox" name="unit_ids" value="{{ unit.id }}"
+            {% if unit in student.units %}checked{% endif %}>
+          {{ unit.name }} ({{ unit.day_of_week }} {{ unit.time_slot or '' }})
+        </label><br>
+      {% endfor %}
+      <br>
+      <button type="submit" style="background-color: #7b0000; color: white;">✅ Save Units</button>
+    </form>
+  {% else %}
+    <p><em>No units available under your course yet.</em></p>
+  {% endif %}
+{% else %}
+  <p style="color: red;"><strong>Registration is currently closed.</strong></p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Student Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='facial.css') }}">
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #000000;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background-color: #7b0000;
+      color: white;
+      text-align: center;
+      padding: 1em;
+    }
+
+    nav.student-nav {
+      background-color: #c2a100;
+      display: flex;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    nav.student-nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 20px;
+      font-weight: bold;
+    }
+
+    nav.student-nav a:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    footer {
+      background-color: #7b0000;
+      color: white;
+      text-align: center;
+      padding: 1em;
+      margin-top: 2em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Welcome to the Student Panel</h1>
+  </header>
+
+  <!-- Navbar -->
+  <nav class="student-nav">
+    <a href="{{ url_for('student') }}">🏠 Home</a>
+    <a href="{{ url_for('student_attendance') }}">📋 Attendance</a>
+    <a href="{{ url_for('student_register') }}">🧾 Register</a>
+    <a href="{{ url_for('student_notifications') }}">🔔 Notifications</a>
+  </nav>
+
+  <!-- Dynamic Page Content -->
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2025 Facial Attendance System
+  </footer>
+
+</body>
+</html>

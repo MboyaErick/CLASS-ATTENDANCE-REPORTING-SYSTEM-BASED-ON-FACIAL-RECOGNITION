@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Manage Lecturers{% endblock %}
+
+{% block content %}
+<h2>Manage Lecturers</h2>
+
+<!-- Add Lecturer Button -->
+<button id="toggleAddForm">➕ Add Lecturer</button>
+
+<!-- Add Lecturer Form -->
+<div id="addLecturerForm" style="display: none; margin-top: 1em;">
+  <form method="POST">
+    <label>Staff ID:</label><br>
+    <input type="text" name="staff_id" required><br><br>
+
+    <label>Full Name:</label><br>
+    <input type="text" name="full_name" required><br><br>
+
+    <label>Email Address:</label><br>
+    <input type="email" name="email" placeholder="example@gmail.com" required><br><br>
+
+    <p style="font-size: 0.9em; color: gray;">
+      📌 Temporary password will be set to Staff ID.  
+      An email will be sent with instructions to change it.
+    </p>
+
+    <label>Courses Taught:</label><br>
+    <select name="course_ids" id="course_ids" multiple size="5" onchange="filterUnits()" required>
+      {% for course in courses %}
+        <option value="{{ course.id }}">{{ course.name }}</option>
+      {% endfor %}
+    </select><br><br>
+
+    <label>Units Taught:</label><br>
+    <select name="unit_ids" id="unit_ids" multiple size="7" required>
+      {% for unit in units %}
+        <option value="{{ unit.id }}" data-course="{{ unit.course_id }}">
+          {{ unit.name }} ({{ unit.course.name }})
+        </option>
+      {% endfor %}
+    </select><br><br>
+
+    <button type="submit">💾 Save Lecturer</button>
+  </form>
+</div>
+
+<hr>
+
+<!-- Lecturer Table -->
+<table border="1" cellpadding="5" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Staff ID</th>
+      <th>Full Name</th>
+      <th>Email</th>
+      <th>Courses</th>
+      <th>Units</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for lecturer in lecturers %}
+    <tr>
+      <td>{{ lecturer.staff_id }}</td>
+      <td>{{ lecturer.full_name }}</td>
+      <td>{{ lecturer.email or "N/A" }}</td>
+      <td>
+        {% if lecturer.courses %}
+          <ul>
+            {% for course in lecturer.courses %}
+              <li>{{ course.name }}</li>
+            {% endfor %}
+          </ul>
+        {% else %} None {% endif %}
+      </td>
+      <td>
+        {% if lecturer.units %}
+          <ul>
+            {% for unit in lecturer.units %}
+              <li>{{ unit.name }}</li>
+            {% endfor %}
+          </ul>
+        {% else %} No Units {% endif %}
+      </td>
+      <td>
+        <form action="{{ url_for('delete_lecturer', staff_id=lecturer.staff_id) }}" method="POST" style="display:inline;">
+          <button type="submit" onclick="return confirm('Delete this lecturer?')">❌ Delete</button>
+        </form>
+        <button onclick="toggleEdit('{{ lecturer.staff_id }}')">✏️ Edit Courses & Units</button>
+
+        <!-- Edit Courses & Units Form -->
+        <div id="edit-{{ lecturer.staff_id }}" style="display:none; margin-top:1em; border: 1px solid #ccc; padding: 1em;">
+          <form method="POST" action="{{ url_for('edit_lecturer_courses', staff_id=lecturer.staff_id) }}" onsubmit="return validateCourses('{{ lecturer.staff_id }}')">
+
+            <strong>Courses:</strong><br>
+            {% for course in courses %}
+              <label>
+                <input type="checkbox" name="course_ids" value="{{ course.id }}"
+                  {% if course in lecturer.courses %} checked {% endif %}>
+                {{ course.name }}
+              </label><br>
+            {% endfor %}
+
+            <br><strong>Units:</strong><br>
+            {% for unit in units %}
+              {% if unit.course in lecturer.courses %}
+                <label>
+                  <input type="checkbox" name="unit_ids" value="{{ unit.id }}"
+                    {% if unit in lecturer.units %} checked {% endif %}>
+                  {{ unit.name }} ({{ unit.course.name }})
+                </label><br>
+              {% endif %}
+            {% endfor %}
+
+            <br>
+            <button type="submit">💾 Save Changes</button>
+            <button type="button" onclick="toggleEdit('{{ lecturer.staff_id }}')">❌ Cancel</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- JS -->
+<script>
+document.getElementById('toggleAddForm').onclick = function () {
+  const form = document.getElementById('addLecturerForm');
+  form.style.display = (form.style.display === 'none') ? 'block' : 'none';
+  this.innerText = (form.style.display === 'none') ? '➕ Add Lecturer' : '❌ Close Form';
+};
+
+function toggleEdit(id) {
+  const el = document.getElementById('edit-' + id);
+  el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+
+function filterUnits() {
+  const selectedCourses = Array.from(document.getElementById('course_ids').selectedOptions).map(o => o.value);
+  const unitOptions = document.getElementById('unit_ids').options;
+
+  for (let i = 0; i < unitOptions.length; i++) {
+    const unit = unitOptions[i];
+    const courseId = unit.getAttribute('data-course');
+    unit.style.display = selectedCourses.includes(courseId) ? 'block' : 'none';
+    unit.selected = false;
+  }
+}
+
+function validateCourses(id) {
+  const checkboxes = document.querySelectorAll(`#edit-${id} input[name='course_ids']`);
+  const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+  if (!anyChecked) {
+    alert("Lecturer must be assigned to at least one course.");
+    return false;
+  }
+  return true;
+}
+</script>
+{% endblock %}

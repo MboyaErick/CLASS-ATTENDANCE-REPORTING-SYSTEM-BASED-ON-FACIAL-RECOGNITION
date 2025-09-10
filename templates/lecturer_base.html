@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Lecturer Panel{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='facial.css') }}">
+  <style>
+    nav.lecturer-nav {
+      background-color: #7b0000;
+      padding: 10px;
+    }
+
+    nav.lecturer-nav ul {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav.lecturer-nav li {
+      margin-right: 20px;
+    }
+
+    nav.lecturer-nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav.lecturer-nav a:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    h2 {
+      color: #7b0000;
+    }
+  </style>
+</head>
+<body style="background-color: #ffffff; color: #000000;">
+
+  <!-- Header -->
+  <header style="background-color: #7b0000; padding: 1em;">
+    <h1 style="color: white; text-align: center;">Lecturer Dashboard</h1>
+  </header>
+
+  <!-- Persistent Horizontal Lecturer Navigation -->
+  <nav class="lecturer-nav">
+    <ul>
+      <li><a href="{{ url_for('lecturer') }}">🏠 Home</a></li>
+      <li><a href="{{ url_for('lecturer_units') }}">📘 Units</a></li>
+      <li><a href="{{ url_for('lecturer_records') }}">📈 Records</a></li>
+      <li><a href="{{ url_for('lecturer_sessions') }}">📷 Sessions</a></li>
+    </ul>
+  </nav>
+
+  <!-- Lecturer Page Content -->
+  <div class="container">
+    {% block lecturer_content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer style="text-align: center; padding: 1em; background-color: #7b0000; color: white;">
+    &copy; 2025 Facial Attendance System
+  </footer>
+</body>
+</html>

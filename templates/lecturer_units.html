@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}My Units{% endblock %}
+
+{% block content %}
+<h2>📘 Units You're Teaching</h2>
+
+{% if lecturer.units %}
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead style="background-color: #ffd700;">
+      <tr>
+        <th>Unit Name</th>
+        <th>Course</th>
+        <th>Day</th>
+        <th>Time Slot</th>
+        <th>Students</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for unit in lecturer.units %}
+      <tr>
+        <td>{{ unit.name }}</td>
+        <td>{{ unit.course.name }}</td>
+        <td>{{ unit.day_of_week }}</td>
+        <td>{{ unit.time_slot }}</td>
+        <td>
+          <button onclick="toggleStudents('{{ unit.id }}')">👥 View Students</button>
+        </td>
+      </tr>
+      <tr id="students-{{ unit.id }}" style="display: none;">
+        <td colspan="5">
+          {% if unit.students %}
+            <strong>{{ unit.students | length }} student(s) registered:</strong>
+            <ul>
+              {% for student in unit.students %}
+                <li>{{ student.full_name }} ({{ student.id }})</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <em>No students registered for this unit.</em>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p><em>You have not been assigned any units yet.</em></p>
+{% endif %}
+
+<script>
+function toggleStudents(unitId) {
+  const row = document.getElementById('students-' + unitId);
+  row.style.display = (row.style.display === 'none') ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

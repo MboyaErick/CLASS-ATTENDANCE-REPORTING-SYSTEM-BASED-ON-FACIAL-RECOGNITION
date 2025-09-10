@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<!-- Registration Toggle -->
+<form action="{{ url_for('toggle_registration') }}" method="POST" style="margin-bottom: 1em;">
+  <label><strong>Student Registration:</strong></label>
+  <button type="submit" class="{% if registration_open %}btn-enabled{% else %}btn-disabled{% endif %}">
+    {% if registration_open %}
+      ✅ Enabled
+    {% else %}
+      ❌ Disabled
+    {% endif %}
+  </button>
+</form>
+
+<!-- Summary Boxes -->
+<div style="display: flex; gap: 2em; margin-bottom: 2em;">
+  <div class="summary-box">
+    <h3>Total Students</h3>
+    <p>{{ student_count }}</p>
+  </div>
+  <div class="summary-box">
+    <h3>Total Lecturers</h3>
+    <p>{{ lecturer_count }}</p>
+  </div>
+</div>
+
+<!-- Quick Links -->
+<nav style="margin-top: 2em;">
+  <h3>Quick Actions</h3>
+  <ul style="list-style: none; padding: 0;">
+    <li><a href="{{ url_for('admin_students') }}">📚 Manage Students</a></li>
+    <li><a href="{{ url_for('admin_lecturers') }}">👨‍🏫 Manage Lecturers</a></li>
+    <li><a href="{{ url_for('admin_courses') }}">🏫 Manage Courses & Units</a></li>
+    <li><a href="{{ url_for('admin_reports') }}">📊 Attendance Reports</a></li>
+  </ul>
+</nav>
+
+<!-- Styles -->
+<style>
+  .btn-enabled {
+    padding: 0.5em 1em;
+    border: none;
+    background-color: #28a745;
+    color: white;
+    cursor: pointer;
+  }
+  .btn-disabled {
+    padding: 0.5em 1em;
+    border: none;
+    background-color: #dc3545;
+    color: white;
+    cursor: pointer;
+  }
+  .summary-box {
+    background-color: #ffd700;
+    padding: 1em;
+    width: 200px;
+    text-align: center;
+  }
+  .summary-box p {
+    font-size: 1.5em;
+    font-weight: bold;
+  }
+</style>
+
+{% endblock %}

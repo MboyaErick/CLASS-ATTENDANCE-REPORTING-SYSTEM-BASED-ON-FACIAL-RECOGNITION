@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<h2 style="color: #7b0000;">👥 User Management</h2>
+<p>Select a category below to manage.</p>
+
+<div style="display: flex; gap: 2em; flex-wrap: wrap; margin-top: 1em;">
+  
+  <!-- Manage Students -->
+  <a href="{{ url_for('admin_students') }}" 
+     style="flex: 1; min-width: 200px; text-align: center; padding: 1em; background-color: #ffd700; color: black; text-decoration: none; border-radius: 6px; font-weight: bold; border: 2px solid #c2a100;">
+    👨‍🎓 Manage Students
+  </a>
+
+  <!-- Manage Lecturers -->
+  <a href="{{ url_for('admin_lecturers') }}" 
+     style="flex: 1; min-width: 200px; text-align: center; padding: 1em; background-color: #ffd700; color: black; text-decoration: none; border-radius: 6px; font-weight: bold; border: 2px solid #c2a100;">
+    👩‍🏫 Manage Lecturers
+  </a>
+
+</div>
+{% endblock %}

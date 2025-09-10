@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='facial.css') }}">
+    <style>
+        /* Navigation Styles */
+        .top-nav {
+            background-color: #7b0000;
+            padding: 1em;
+            color: white;
+            text-align: center;
+        }
+        
+        .main-nav {
+            background-color: #c2a100;
+            padding: 0.5em;
+        }
+        
+        .role-nav {
+            background-color: #7b0000;
+            padding: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li {
+            margin-right: 20px;
+            position: relative;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 10px;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            text-decoration: underline;
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #7b0000;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: none;
+            z-index: 1000;
+            min-width: 150px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        
+        .dropdown-menu li a {
+            padding: 10px;
+            white-space: nowrap;
+        }
+        
+        .auth-buttons {
+            margin-left: auto;
+        }
+        
+        .flash-messages {
+            padding: 10px;
+        }
+        
+        .flash-error {
+            background-color: #ffcccc;
+            color: #cc0000;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .flash-success {
+            background-color: #ccffcc;
+            color: #006600;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body style="background-color: #ffffff; color: #000000;">
+
+    <!-- Header -->
+    <header class="top-nav">
+        <h1>Facial Recognition Attendance System</h1>
+    </header>
+
+    <!-- Main Navigation Bar -->
+    <nav class="main-nav">
+        <ul>
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            
+            {% if session.get('role') %}
+                <li class="auth-buttons"><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+                <li class="auth-buttons"><a href="{{ url_for('login') }}">Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Role-Specific Navigation -->
+    {% if session.get('role') == 'admin' %}
+    <nav class="role-nav">
+        <ul>
+            <li class="dropdown">
+                <a href="#">👤 Users ▾</a>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ url_for('admin_students') }}">Students</a></li>
+                    <li><a href="{{ url_for('admin_lecturers') }}">Lecturers</a></li>
+                </ul>
+            </li>
+            <li><a href="{{ url_for('admin_courses') }}">📚 Courses</a></li>
+            <li class="dropdown">
+                <a href="#">📈 Reports ▾</a>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ url_for('admin_reports') }}">Basic Attendance</a></li>
+                    <li><a href="{{ url_for('attendance_summary') }}">Attendance Summary</a></li>
+                    <li><a href="{{ url_for('student_performance') }}">Student Performance</a></li>
+                    <li><a href="{{ url_for('unit_statistics') }}">Unit Statistics</a></li>
+                    <li><a href="{{ url_for('lecturer_performance') }}">Lecturer Performance</a></li>
+                    <li><a href="{{ url_for('system_usage') }}">System Usage</a></li>
+                </ul>
+            </li>
+            <li><a href="{{ url_for('admin') }}">Admin Dashboard</a></li>
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% if session.get('role') == 'lecturer' %}
+    <nav class="role-nav">
+        <ul>
+            <li><a href="{{ url_for('lecturer') }}">🏠 Dashboard</a></li>
+            <li><a href="{{ url_for('lecturer_units') }}">📚 My Units</a></li>
+            <li><a href="{{ url_for('lecturer_records') }}">📈 Attendance Records</a></li>
+            <li><a href="{{ url_for('lecturer_sessions') }}">🎥 Sessions</a></li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% if session.get('role') == 'student' %}
+    <nav class="role-nav">
+        <ul>
+            <li><a href="{{ url_for('student') }}">🏠 Dashboard</a></li>
+            <li><a href="{{ url_for('student_attendance') }}">📊 My Attendance</a></li>
+            <li><a href="{{ url_for('student_register') }}">🧩 Register Units</a></li>
+            <li><a href="{{ url_for('student_notifications') }}">🔔 Notifications</a></li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Page Content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 1em; background-color: #7b0000; color: white;">
+        &copy; 2025 Facial Attendance System
+    </footer>
+
+    <script>
+    // Improved dropdown functionality
+    document.addEventListener("DOMContentLoaded", function() {
+        const dropdowns = document.querySelectorAll('.dropdown');
+        
+        dropdowns.forEach(dropdown => {
+            const menu = dropdown.querySelector('.dropdown-menu');
+            
+            dropdown.addEventListener('mouseenter', () => {
+                menu.style.display = 'block';
+            });
+            
+            dropdown.addEventListener('mouseleave', () => {
+                setTimeout(() => {
+                    if (!dropdown.matches(':hover')) {
+                        menu.style.display = 'none';
+                    }
+                }, 200);
+            });
+        });
+    });
+    </script>
+</body>
+</html>

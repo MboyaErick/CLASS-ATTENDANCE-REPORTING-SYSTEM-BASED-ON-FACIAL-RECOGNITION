@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Unit Statistics Report{% endblock %}
+
+{% block content %}
+<style>
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background-color: #f2f2f2; color: #7b0000; }
+    .btn { padding: 10px 20px; margin: 5px; text-decoration: none; border-radius: 4px; display: inline-block; }
+    .btn-secondary { background-color: #95a5a6; color: white; }
+    .high-attendance { color: #27ae60; }
+    .medium-attendance { color: #f39c12; }
+    .low-attendance { color: #e74c3c; }
+</style>
+
+<h2>Unit Statistics Report</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Unit Name</th>
+            <th>Course</th>
+            <th>Enrollment</th>
+            <th>Attendance Rate</th>
+            <th>Time Slot</th>
+            <th>Day of Week</th>
+            <th>Total Sessions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stats in unit_stats %}
+        <tr>
+            <td>{{ stats.unit.name }}</td>
+            <td>{{ stats.unit.course.name }}</td>
+            <td>{{ stats.enrollment }}</td>
+            <td class="{% if stats.attendance_rate >= 80 %}high-attendance{% elif stats.attendance_rate >= 60 %}medium-attendance{% else %}low-attendance{% endif %}">
+                {{ stats.attendance_rate }}%
+            </td>
+            <td>{{ stats.time_slot }}</td>
+            <td>{{ stats.day_of_week }}</td>
+            <td>{{ stats.total_sessions }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">Back to Reports</a>
+{% endblock %}

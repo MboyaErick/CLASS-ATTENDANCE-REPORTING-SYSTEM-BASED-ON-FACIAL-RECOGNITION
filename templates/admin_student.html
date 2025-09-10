@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<h2>Manage Students</h2>
+
+<!-- Add Student Button -->
+<button onclick="toggleAddForm()" id="toggleAddBtn" style="background-color: #7b0000; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer;">➕ Add Student</button>
+
+<!-- Add Student Form (initially hidden) -->
+<div id="addForm" style="display:none; margin-top: 1em; border: 1px solid #ddd; padding: 20px; border-radius: 5px;">
+  <form id="studentForm" method="POST" onsubmit="return validateFormBeforeSubmit()">
+    
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px; font-weight: bold;">Student ID:</label>
+      <input type="text" name="student_id" id="student_id" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px; font-weight: bold;">Full Name:</label>
+      <input type="text" name="full_name" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px; font-weight: bold;">Email Address:</label>
+      <input type="email" name="email" placeholder="example@gmail.com" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label style="display: block; margin-bottom: 5px; font-weight: bold;">Course:</label>
+      <select name="course_id" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        {% for course in courses %}
+          <option value="{{ course.id }}">{{ course.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+      📌 Temporary password will be set to Student ID.  
+      An email will be sent with instructions to change it.
+    </p>
+
+    <!-- Visual feedback -->
+    <div id="captureFeedback" style="color: green; display: none; margin-bottom: 15px; padding: 10px; background-color: #f0fff0; border-radius: 4px;">
+      ✅ Images captured successfully!
+    </div>
+
+    <!-- Capture Button -->
+    <button type="button" onclick="startCapture()" style="background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 15px;">
+      📸 Start Capture
+    </button>
+
+    <!-- Save Button (Initially hidden) -->
+    <button type="submit" id="saveBtn" style="display: none; background-color: #7b0000; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer;">
+      ✅ Save Student
+    </button>
+  </form>
+</div>
+
+<!-- Display Existing Students -->
+<table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+  <tr style="background-color: #f2f2f2;">
+    <th>ID</th>
+    <th>Username</th>
+    <th>Full Name</th>
+    <th>Email</th>
+    <th>Course</th>
+    <th>Registered On</th>
+    <th>Actions</th>
+  </tr>
+  {% for s in students %}
+  <tr>
+    <td>{{ s.id }}</td>
+    <td>{{ s.username }}</td>
+    <td>{{ s.full_name }}</td>
+    <td>{{ s.email or "N/A" }}</td>
+    <td>{{ s.course.name if s.course else "N/A" }}</td>
+    <td>{{ s.registered_on.strftime('%Y-%m-%d %H:%M') if s.registered_on else 'Not set' }}</td>
+    <td>
+      <form action="{{ url_for('delete_student', student_id=s.id) }}" method="POST" style="display:inline;">
+        <button type="submit" onclick="return confirm('Are you sure you want to delete {{ s.full_name }}?')" style="background-color: #f44336; color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer;">🗑 Delete</button>
+      </form>
+      <button onclick="toggleUnitForm('{{ s.id }}')" style="background-color: #2196F3; color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; margin-left: 5px;">🧩 Assign Units</button>
+    </td>
+  </tr>
+
+  <!-- Hidden Row for Assigning Units -->
+  <tr id="unit-form-{{ s.id }}" style="display:none;">
+    <td colspan="7" style="padding: 15px; background-color: #f9f9f9;">
+      <form method="POST" action="{{ url_for('assign_units_to_student', student_id=s.id) }}">
+        <strong>Assign Units for {{ s.full_name }} ({{ s.id }})</strong><br><br>
+        {% for unit in s.course.units %}
+          <label style="display: block; margin-bottom: 8px;">
+            <input type="checkbox" name="unit_ids" value="{{ unit.id }}"
+              {% if unit in s.units %}checked{% endif %}>
+            {{ unit.name }} ({{ unit.day_of_week }} {{ unit.time_slot or '' }})
+          </label>
+        {% endfor %}
+        <br>
+        <button type="submit" style="background-color: #4CAF50; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer;">💾 Save Units</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<script>
+let captureCompleted = false;
+
+function toggleAddForm() {
+  const form = document.getElementById("addForm");
+  const btn = document.getElementById("toggleAddBtn");
+  if (form.style.display === "none") {
+    form.style.display = "block";
+    btn.textContent = "❌ Close Form";
+    btn.style.backgroundColor = "#f44336";
+  } else {
+    form.style.display = "none";
+    btn.textContent = "➕ Add Student";
+    btn.style.backgroundColor = "#7b0000";
+  }
+}
+
+function toggleUnitForm(studentId) {
+  const row = document.getElementById("unit-form-" + studentId);
+  row.style.display = row.style.display === "none" ? "table-row" : "none";
+}
+
+function startCapture() {
+  const studentId = document.getElementById('student_id').value.trim();
+
+  if (!studentId) {
+    alert("⚠️ Please enter Student ID before starting capture.");
+    return;
+  }
+
+  const popup = window.open(`/capture-images/${studentId}`, "CaptureWindow", "width=800,height=600");
+
+  // Listen for message from capture window
+  window.addEventListener('message', function(event) {
+    if (event.data === 'capture_completed') {
+      handleCaptureCompletion();
+    }
+  });
+
+  // Fallback: check if window closed
+  const interval = setInterval(() => {
+    if (popup.closed) {
+      clearInterval(interval);
+      handleCaptureCompletion();
+    }
+  }, 1000);
+}
+
+function handleCaptureCompletion() {
+  captureCompleted = true;
+  document.getElementById("captureFeedback").style.display = "block";
+  document.getElementById("saveBtn").style.display = "inline-block";
+  document.getElementById("saveBtn").scrollIntoView({ behavior: 'smooth' });
+}
+
+function validateFormBeforeSubmit() {
+  if (!captureCompleted) {
+    alert("⚠️ Please capture images before saving the student.");
+    return false;
+  }
+  return true;
+}
+</script>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+  tr:hover {
+    background-color: #f5f5f5;
+  }
+</style>
+{% endblock %}

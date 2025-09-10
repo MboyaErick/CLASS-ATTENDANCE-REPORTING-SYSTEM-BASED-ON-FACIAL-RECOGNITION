@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<h2>Welcome, {{ student.full_name }}</h2>
+<p><strong>ID:</strong> {{ student.id }}</p>
+<p><strong>Course:</strong> {{ student.course.name if student.course else 'N/A' }}</p>
+
+<hr>
+
+<h3>🧩 Registered Units</h3>
+{% if student.units %}
+  <ul>
+    {% for unit in student.units %}
+      <li>{{ unit.name }} ({{ unit.day_of_week }} {{ unit.time_slot or '' }})</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p><em>No units registered yet.</em></p>
+{% endif %}
+
+<hr>
+
+<h3>🗓 Timetable</h3>
+{% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] %}
+{% set slots = ['08:00–11:00', '11:00–14:00', '14:00–17:00'] %}
+
+<table border="1" cellpadding="5" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Day</th>
+      {% for slot in slots %}
+        <th>{{ slot }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for day in days %}
+    <tr>
+      <td><strong>{{ day }}</strong></td>
+      {% for slot in slots %}
+        <td>
+          {% set found = false %}
+          {% for unit in student.units %}
+            {% if unit.day_of_week == day and unit.time_slot == slot %}
+              {{ unit.name }}
+              {% set found = true %}
+            {% endif %}
+          {% endfor %}
+          {% if not found %}<em>—</em>{% endif %}
+        </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

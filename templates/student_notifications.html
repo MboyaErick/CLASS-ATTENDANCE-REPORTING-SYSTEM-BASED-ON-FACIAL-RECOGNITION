@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<h2>🔔 Notifications</h2>
+
+{% if attendance_notifications %}
+  <ul>
+    {% for note in attendance_notifications %}
+      <li>✅ Your attendance was marked for <strong>{{ note.unit.name }}</strong> on {{ note.timestamp.strftime('%Y-%m-%d %H:%M') }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p><em>No new notifications.</em></p>
+{% endif %}
+
+{% endblock %}

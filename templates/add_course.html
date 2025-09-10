@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Courses{% endblock %}
+
+{% block content %}
+<h2 style="color: #7b0000;">📚 Course Management</h2>
+
+<!-- Add Course Form -->
+<form action="{{ url_for('add_course') }}" method="POST" style="margin-bottom: 2em; background: #f8f8f8; padding: 1em; border-radius: 6px; border: 1px solid #ccc;">
+    <label for="course_name"><strong>➕ Add New Course:</strong></label><br>
+    <input type="text" name="course_name" id="course_name" required style="padding: 5px; margin-top: 5px; width: 250px;">
+    <button type="submit" style="background-color: #7b0000; color: white; padding: 5px 12px; border: none; border-radius: 4px;">Add Course</button>
+</form>
+
+<!-- Course List -->
+{% if courses %}
+  {% for course in courses %}
+    <div class="course-block" style="border: 1px solid #ccc; border-radius: 6px; margin-bottom: 1.5em; overflow: hidden;">
+      
+      <!-- Course Header -->
+      <div class="course-header" style="background-color: #ffd700; padding: 0.5em; cursor: pointer; font-weight: bold;" onclick="toggleUnits('{{ course.id }}')">
+        {{ course.name }}
+        <a href="{{ url_for('delete_course', course_id=course.id) }}" 
+           onclick="event.stopPropagation(); return confirm('Delete course: {{ course.name }}?')" 
+           style="float: right; color: white; background: red; padding: 2px 6px; border-radius: 4px; text-decoration: none;">🗑</a>
+      </div>
+      
+      <!-- Units and Add Unit Form (Initially Hidden) -->
+      <div class="course-units" id="units-{{ course.id }}" style="display: none; padding: 1em; background: white;">
+        {% if course.units %}
+          <ul style="list-style: none; padding: 0;">
+            {% for unit in course.units %}
+              <li style="padding: 5px 0; border-bottom: 1px solid #eee;">
+                <strong>{{ unit.name }}</strong> — {{ unit.day_of_week or 'N/A' }} ({{ unit.time_slot or 'N/A' }})
+                <a href="{{ url_for('delete_unit', unit_id=unit.id) }}" 
+                   onclick="return confirm('Delete unit: {{ unit.name }}?')" 
+                   style="color: red; font-size: 0.9em; margin-left: 10px;">[delete]</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p><em>No units added yet.</em></p>
+        {% endif %}
+
+        <!-- Add Unit Form -->
+        <form action="{{ url_for('add_unit', course_id=course.id) }}" method="POST" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #ccc;">
+          <input type="text" name="unit_name" placeholder="New Unit Name" required style="padding: 5px; margin-right: 5px;">
+
+          <select name="day_of_week" required style="padding: 5px; margin-right: 5px;">
+            <option value="" disabled selected>Day</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+          </select>
+
+          <select name="time_slot" required style="padding: 5px; margin-right: 5px;">
+            <option value="" disabled selected>Time</option>
+            <option>08:00–11:00</option>
+            <option>11:00–14:00</option>
+            <option>14:00–17:00</option>
+          </select>
+
+          <button type="submit" style="background-color: #c2a100; color: white; padding: 5px 10px; border: none; border-radius: 4px;">Add Unit</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p><em>No courses available.</em></p>
+{% endif %}
+
+<!-- JavaScript to toggle unit visibility -->
+<script>
+function toggleUnits(courseId) {
+  var element = document.getElementById('units-' + courseId);
+  element.style.display = (element.style.display === "none") ? "block" : "none";
+}
+</script>
+
+{% endblock %}

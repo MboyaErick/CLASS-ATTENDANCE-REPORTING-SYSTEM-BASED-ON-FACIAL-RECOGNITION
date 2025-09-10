@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Admin Reports{% endblock %}
+
+{% block content %}
+<h2>📊 Reports Dashboard</h2>
+
+<!-- Reports Navigation -->
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0;">
+    <a href="{{ url_for('admin_reports') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        📋 Basic Attendance
+    </a>
+    <a href="{{ url_for('attendance_summary') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        📈 Attendance Summary
+    </a>
+    <a href="{{ url_for('student_performance') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        👨‍🎓 Student Performance
+    </a>
+    <a href="{{ url_for('unit_statistics') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        📚 Unit Statistics
+    </a>
+    <a href="{{ url_for('lecturer_performance') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        👨‍🏫 Lecturer Performance
+    </a>
+    <a href="{{ url_for('system_usage') }}" style="display: block; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #2c3e50; text-align: center; transition: background-color 0.2s;">
+        💻 System Usage
+    </a>
+</div>
+
+<hr style="margin: 30px 0; border: 1px solid #eee;">
+
+<h3>📊 Forwarded Attendance Reports</h3>
+
+{% if attendance_data %}
+  {% for unit_id, records in attendance_data.items() %}
+    {% set unit = records[0].unit if records else None %}
+    {% if unit %}
+      <div style="border: 1px solid #ccc; padding: 1em; margin-bottom: 2em; background-color: #fdfdfd;">
+        <h3 style="margin-bottom: 0.5em; color: #7b0000;">
+          {{ unit.name }} ({{ unit.course.name }})
+        </h3>
+
+        <!-- PDF Download Button -->
+        <a href="{{ url_for('download_admin_attendance_pdf', unit_id=unit_id) }}" 
+           style="display: inline-block; padding: 6px 12px; background-color: #7b0000; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; margin-bottom: 1em;">
+           📄 Download PDF
+        </a>
+
+        <!-- Attendance Table -->
+        <div style="overflow-x: auto;">
+          <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+            <thead style="background-color: #ffd700;">
+              <tr>
+                <th>Student ID</th>
+                <th>Time</th>
+                <th>Forwarded On</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in records %}
+                <tr>
+                  <td>{{ row.student_id }}</td>
+                  <td>{{ row.time }}</td>
+                  <td>{{ row.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <p><em>No forwarded attendance available.</em></p>
+{% endif %}
+
+<style>
+    a:hover {
+        background-color: #e9ecef !important;
+        text-decoration: none;
+        color: #7b0000 !important;
+    }
+</style>
+{% endblock %}

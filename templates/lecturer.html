@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Lecturer Dashboard{% endblock %}
+
+{% block content %}
+<h2>Welcome, {{ lecturer.full_name }}</h2>
+
+<!-- 📚 Courses Summary -->
+<h3>📘 Courses Taught: {{ lecturer.courses | length }}</h3>
+
+{% for course in lecturer.courses %}
+  <div class="course-block" style="border: 1px solid #ccc; margin-bottom: 1em;">
+    
+    <!-- Course Header -->
+    <div class="course-header" 
+         onclick="toggleUnits('{{ course.id }}')"
+         style="background-color: #ffd700; padding: 10px; cursor: pointer;">
+      <strong>{{ course.name }}</strong>
+    </div>
+
+    <!-- Collapsible Units -->
+    <div class="units" id="units-{{ course.id }}" style="display: none; padding: 10px;">
+      {% if course.units %}
+        <ul>
+          {% for unit in course.units if unit in lecturer.units %}
+            <li>{{ unit.name }} ({{ unit.day_of_week }} {{ unit.time_slot or '' }})</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p><em>No units found under this course.</em></p>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+
+<hr>
+
+<!-- 🕒 Timetable -->
+<h3>🕒 My Timetable</h3>
+{% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] %}
+{% set slots = ['08:00–11:00', '11:00–14:00', '14:00–17:00'] %}
+
+<table border="1" cellpadding="5" cellspacing="0">
+  <tr>
+    <th>Day</th>
+    {% for slot in slots %}
+      <th>{{ slot }}</th>
+    {% endfor %}
+  </tr>
+  {% for day in days %}
+  <tr>
+    <td><strong>{{ day }}</strong></td>
+    {% for slot in slots %}
+      <td>
+        {% set found = false %}
+        {% for unit in lecturer.units %}
+          {% if unit.day_of_week == day and unit.time_slot == slot %}
+            {{ unit.name }}<br><small>({{ unit.course.name }})</small>
+            {% set found = true %}
+          {% endif %}
+        {% endfor %}
+        {% if not found %}<em>—</em>{% endif %}
+      </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+
+<script>
+function toggleUnits(courseId) {
+  const el = document.getElementById('units-' + courseId);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

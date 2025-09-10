@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Session Control{% endblock %}
+
+{% block content %}
+<h2>📷 Manage Recognition Sessions</h2>
+
+{% if lecturer.units %}
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>Unit</th>
+        <th>Course</th>
+        <th>Schedule</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for unit in lecturer.units %}
+        <tr>
+          <td>{{ unit.name }}</td>
+          <td>{{ unit.course.name }}</td>
+          <td>{{ unit.day_of_week }} {{ unit.time_slot }}</td>
+          <td>
+            {% if unit.active_session %}
+              🟢 Active (Started at {{ unit.active_session.started_at.strftime('%H:%M') }})
+            {% else %}
+              🔴 Not Active
+            {% endif %}
+          </td>
+          <td>
+            {% if not unit.active_session %}
+              <form action="{{ url_for('start_session', unit_id=unit.id) }}" method="POST" style="display:inline;">
+                <button type="submit">▶️ Start Session</button>
+              </form>
+            {% else %}
+              <form action="{{ url_for('stop_session', unit_id=unit.id) }}" method="POST" style="display:inline;">
+                <button type="submit">⏹ Stop Session</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No units assigned yet.</p>
+{% endif %}
+
+{% endblock %}

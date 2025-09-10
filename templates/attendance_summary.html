@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Summary Report{% endblock %}
+
+{% block content %}
+<style>
+    .filter-form { margin: 20px 0; padding: 15px; background-color: #f9f9f9; border-radius: 5px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="date"], input[type="text"] { padding: 8px; width: 200px; border: 1px solid #ccc; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background-color: #f2f2f2; color: #7b0000; }
+    .progress-bar { background-color: #e0e0e0; height: 20px; border-radius: 4px; margin: 5px 0; }
+    .progress-fill { height: 100%; background-color: #4CAF50; border-radius: 4px; text-align: center; color: white; font-size: 12px; line-height: 20px; }
+    .btn { padding: 10px 20px; margin: 5px; text-decoration: none; border-radius: 4px; display: inline-block; border: none; cursor: pointer; }
+    .btn-success { background-color: #27ae60; color: white; }
+    .btn-secondary { background-color: #95a5a6; color: white; }
+    .error-message { color: #d9534f; padding: 10px; background-color: #f8d7da; border-radius: 4px; margin: 10px 0; }
+    .no-data { text-align: center; padding: 20px; color: #6c757d; }
+</style>
+
+<h2>Attendance Summary Report</h2>
+
+<div class="filter-form">
+    <form method="GET">
+        <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date or '' }}">
+        </div>
+        <div class="form-group">
+            <label>End Date</label>
+            <input type="date" name="end_date" value="{{ end_date or '' }}">
+        </div>
+        <button type="submit" class="btn" style="background-color: #7b0000; color: white;">Filter</button>
+    </form>
+</div>
+
+{% if error %}
+<div class="error-message">
+    Error: {{ error }}
+</div>
+{% endif %}
+
+{% if unit_attendance %}
+<table>
+    <thead>
+        <tr>
+            <th>Unit Name</th>
+            <th>Total Students</th>
+            <th>Attended Students</th>
+            <th>Attendance Rate</th>
+            <th>Total Records</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unit_id, data in unit_attendance.items() %}
+        {% set attendance_rate = data.attendance_rate if data.attendance_rate is not none else 0 %}
+        <tr>
+            <td>{{ data.unit.name if data.unit else 'N/A' }}</td>
+            <td>{{ data.total_students or 0 }}</td>
+            <td>{{ data.unique_attendees or 0 }}</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ attendance_rate }}%;">
+                        {{ attendance_rate }}%
+                    </div>
+                </div>
+            </td>
+            <td>{{ data.total_records or 0 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="no-data">
+    No attendance data available for the selected period.
+</div>
+{% endif %}
+
+<div>
+    <a href="{{ url_for('export_report', report_type='attendance-summary') }}" class="btn btn-success">Export PDF</a>
+    <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">Back to Reports</a>
+</div>
+{% endblock %}
